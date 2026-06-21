@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEZWIN – Life Simulation Game</title>
+<meta name="description" content="Free life simulation game. No real money. No gambling. Entertainment only.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0E1A;--bg2:#0F1525;--gold:#FFD700;--gold2:#FFA500;--neon:#39FF14;--red:#FF3131;--blue:#00B4FF;--purple:#9B59FF;--text:#E8EAF0;--muted:#6B7280;--card:#141927;--border:#1E2A45;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+.stars-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#1a2a4a 0%,#0A0E1A 60%);}
+.stars-bg::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1px 1px at 10% 15%,rgba(255,255,255,.6) 0%,transparent 100%),radial-gradient(1px 1px at 25% 40%,rgba(255,255,255,.4) 0%,transparent 100%),radial-gradient(1px 1px at 60% 10%,rgba(255,255,255,.7) 0%,transparent 100%),radial-gradient(1px 1px at 80% 30%,rgba(255,255,255,.5) 0%,transparent 100%),radial-gradient(2px 2px at 90% 80%,rgba(255,215,0,.4) 0%,transparent 100%),radial-gradient(1px 1px at 70% 60%,rgba(0,180,255,.3) 0%,transparent 100%);}
+.city-silhouette{position:fixed;bottom:0;left:0;right:0;z-index:1;pointer-events:none;height:180px;}
+.content{position:relative;z-index:2;}
+@keyframes pulse-glow{from{filter:drop-shadow(0 0 20px rgba(255,215,0,.4));}to{filter:drop-shadow(0 0 50px rgba(255,215,0,.8));}}
+@keyframes shake{0%,100%{transform:rotate(-5deg);}50%{transform:rotate(5deg);}}
+@keyframes confetti-fall{0%{transform:translateY(-100px) rotate(0deg);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+@keyframes slide-in{from{transform:translateX(100px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes fade-out{to{opacity:0;transform:translateX(100px);}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── LANGUAGE SCREEN ── */
+#screen-lang{justify-content:center;align-items:center;text-align:center;padding:2rem;}
+.lang-wrap{max-width:560px;width:100%;position:relative;z-index:2;}
+.lang-logo{font-family:'Orbitron',sans-serif;font-size:clamp(2.5rem,8vw,4.5rem);font-weight:900;background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 50%,#fff8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:4px;filter:drop-shadow(0 0 30px rgba(255,215,0,.5));animation:pulse-glow 2s ease-in-out infinite alternate;margin-bottom:.3rem;}
+.lang-tagline{font-family:'Orbitron',sans-serif;font-size:.75rem;letter-spacing:6px;color:var(--blue);margin-bottom:.5rem;}
+.lang-subtitle{color:var(--muted);font-size:.85rem;margin-bottom:2rem;line-height:1.6;}
+.lang-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;margin-bottom:1.5rem;}
+.lang-btn{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:1.2rem .5rem;cursor:pointer;transition:all .25s;display:flex;flex-direction:column;align-items:center;gap:.4rem;}
+.lang-btn:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 12px 30px rgba(255,215,0,.2);}
+.lang-btn .flag{font-size:2rem;}
+.lang-btn .lname{font-weight:700;font-size:.85rem;}
+.lang-btn .lnative{color:var(--muted);font-size:.7rem;}
+.lang-disclaimer{background:rgba(255,49,49,.06);border:1px solid rgba(255,49,49,.2);border-radius:12px;padding:.75rem 1rem;font-size:.72rem;color:var(--muted);line-height:1.6;}
+.lang-disclaimer strong{color:var(--red);}
+
+/* ── LEGAL MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:9999;justify-content:center;align-items:center;padding:1rem;}
+.overlay.open{display:flex;}
+.legal-box{background:var(--card);border:2px solid var(--gold);border-radius:20px;max-width:580px;width:100%;max-height:92vh;overflow-y:auto;padding:2rem;box-shadow:0 0 80px rgba(255,215,0,.15);animation:fadeInUp .3s ease;}
+.legal-logo{font-family:'Orbitron',sans-serif;font-size:1.3rem;color:var(--gold);margin-bottom:.4rem;}
+.legal-alert-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,49,49,.15);border:1px solid var(--red);color:var(--red);padding:.4rem 1rem;border-radius:20px;font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:1.2rem;}
+.legal-sec{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;margin-bottom:.6rem;}
+.legal-sec h4{color:var(--gold);font-size:.78rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.4rem;}
+.legal-sec p{color:var(--muted);font-size:.82rem;line-height:1.7;}
+.legal-sec p strong{color:var(--text);}
+.check-row{display:flex;gap:.75rem;align-items:flex-start;margin:.6rem 0;cursor:pointer;}
+.check-row input{width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:var(--gold);}
+.check-row label{font-size:.82rem;color:var(--text);cursor:pointer;line-height:1.5;}
+.legal-accept{width:100%;padding:1rem;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-family:'Orbitron',sans-serif;font-weight:700;font-size:.88rem;letter-spacing:2px;border:none;border-radius:50px;cursor:pointer;transition:all .3s;margin-top:1rem;box-shadow:0 0 30px rgba(255,215,0,.3);}
+.legal-accept:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 0 50px rgba(255,215,0,.6);}
+.legal-accept:disabled{opacity:.4;cursor:not-allowed;}
+.legal-footer-note{text-align:center;font-size:.68rem;color:var(--muted);margin-top:.75rem;line-height:1.6;}
+
+/* ── DISCLAIMER RIBBON ── */
+.ribbon{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(8,12,24,.96);border-top:1px solid rgba(255,215,0,.15);padding:.45rem 1.5rem;display:none;align-items:center;justify-content:center;gap:.75rem;font-size:.68rem;color:var(--muted);backdrop-filter:blur(10px);}
+.ribbon.show{display:flex;}
+.ribbon-badge{background:rgba(255,49,49,.12);border:1px solid var(--red);color:var(--red);padding:.18rem .6rem;border-radius:10px;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;flex-shrink:0;}
+
+/* ── LANDING ── */
+#screen-landing{justify-content:center;align-items:center;text-align:center;padding:2rem;padding-bottom:5rem;}
+.landing-wrap{max-width:600px;position:relative;z-index:2;}
+.logo-main{font-family:'Orbitron',sans-serif;font-size:clamp(2.5rem,8vw,5rem);font-weight:900;background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 50%,#fff8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:4px;filter:drop-shadow(0 0 30px rgba(255,215,0,.5));animation:pulse-glow 2s ease-in-out infinite alternate;}
+.logo-sub{font-family:'Orbitron',sans-serif;font-size:.85rem;letter-spacing:8px;color:var(--blue);margin-top:.4rem;margin-bottom:1rem;}
+.sim-pill{display:inline-flex;align-items:center;gap:.5rem;background:rgba(57,255,20,.07);border:1px solid rgba(57,255,20,.25);color:var(--neon);padding:.5rem 1.2rem;border-radius:20px;font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:1.2rem;}
+.landing-tag{color:var(--muted);font-size:1rem;line-height:1.8;margin-bottom:1.5rem;}
+.btn-primary{display:inline-block;padding:1rem 3rem;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-family:'Orbitron',sans-serif;font-weight:700;font-size:1rem;letter-spacing:2px;border:none;border-radius:50px;cursor:pointer;transition:all .3s;text-transform:uppercase;box-shadow:0 0 30px rgba(255,215,0,.4);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(255,215,0,.7);}
+.btn-secondary{padding:.7rem 1.8rem;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:50px;cursor:pointer;font-family:'Inter',sans-serif;font-size:.85rem;transition:all .2s;}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold);}
+.landing-legal{margin-top:1.5rem;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;}
+.landing-legal .ll-head{color:var(--gold);font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem;}
+.landing-legal .ll-body{font-size:.75rem;color:var(--muted);line-height:1.7;}
+.landing-legal .ll-body strong{color:var(--red);}
+.change-lang-link{margin-top:.8rem;font-size:.72rem;color:var(--muted);}
+.change-lang-link span{cursor:pointer;text-decoration:underline;color:var(--blue);}
+
+/* ── REGISTER ── */
+#screen-register{justify-content:center;align-items:center;padding:2rem;padding-bottom:5rem;}
+.reg-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2.5rem;max-width:440px;width:100%;box-shadow:0 0 60px rgba(0,0,0,.5);position:relative;z-index:2;}
+.reg-card h2{font-family:'Orbitron',sans-serif;color:var(--gold);font-size:1.3rem;margin-bottom:.4rem;}
+.reg-card .reg-sub{color:var(--muted);font-size:.85rem;margin-bottom:1.5rem;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:1px;}
+.form-group input{width:100%;padding:.8rem 1rem;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:.95rem;font-family:'Inter',sans-serif;transition:border-color .2s;}
+.form-group input:focus{outline:none;border-color:var(--gold);}
+.credit-preview{background:rgba(57,255,20,.07);border:1px solid rgba(57,255,20,.25);border-radius:10px;padding:1rem;margin:1rem 0;text-align:center;}
+.credit-preview .big-n{font-family:'Orbitron',sans-serif;font-size:2.5rem;color:var(--neon);font-weight:900;}
+.credit-preview p{color:var(--neon);font-size:.78rem;margin-top:.2rem;}
+.reg-legal{font-size:.72rem;color:var(--muted);border:1px solid rgba(255,49,49,.2);background:rgba(255,49,49,.05);padding:.8rem 1rem;border-radius:10px;margin-top:.75rem;line-height:1.6;}
+.reg-legal strong{color:var(--red);}
+
+/* ── HUD ── */
+.hud{background:var(--card);border-bottom:1px solid var(--border);padding:.65rem 1.5rem;position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;}
+.hud-logo{font-family:'Orbitron',sans-serif;color:var(--gold);font-size:.95rem;font-weight:700;}
+.hud-stats{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;}
+.hud-stat{display:flex;align-items:center;gap:.35rem;background:var(--bg);padding:.35rem .7rem;border-radius:8px;font-size:.8rem;}
+.hud-stat .lbl{color:var(--muted);font-size:.65rem;}
+.hud-stat .val{font-family:'Orbitron',sans-serif;font-weight:700;}
+.cv{color:var(--neon);}.jv{color:var(--gold);}.dv{color:var(--blue);}
+.draw-badge{background:rgba(155,89,255,.12);border:1px solid var(--purple);padding:.35rem .7rem;border-radius:8px;font-size:.7rem;color:var(--purple);font-family:'Orbitron',sans-serif;}
+.sim-tag{font-size:.6rem;color:var(--red);border:1px solid rgba(255,49,49,.25);padding:.18rem .55rem;border-radius:8px;background:rgba(255,49,49,.07);letter-spacing:1px;font-weight:700;}
+.hud-user{color:var(--text);font-size:.8rem;}
+
+/* ── GAME ── */
+.gcontent{padding:1.5rem;max-width:900px;margin:0 auto;width:100%;flex:1;padding-bottom:5rem;}
+.bar-wrap{margin:.5rem 0 1.5rem;}
+.bar-labels{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:.35rem;}
+.bar-outer{height:7px;background:var(--bg);border-radius:10px;overflow:hidden;}
+.bar-inner{height:100%;border-radius:10px;transition:width .5s ease;background:var(--neon);}
+.bar-inner.low{background:var(--gold2);}.bar-inner.crit{background:var(--red);}
+.loc-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:1.5rem;}
+.loc-scene{height:200px;position:relative;display:flex;align-items:flex-end;padding:1.5rem;overflow:hidden;}
+.loc-scene.street{background:linear-gradient(180deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);}
+.loc-scene.shop{background:linear-gradient(180deg,#0d0d0d 0%,#1a0533 50%,#2d0059 100%);}
+.loc-badge{display:inline-block;padding:.3rem .8rem;border-radius:20px;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:.4rem;}
+.loc-name{font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:700;}
+.loc-desc{color:var(--muted);font-size:.82rem;margin-top:.25rem;}
+.sec-title{font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:.8rem;}
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;margin-bottom:1.5rem;}
+.exp-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem;text-align:center;position:relative;overflow:hidden;}
+.exp-item .eico{font-size:1.7rem;margin-bottom:.3rem;display:block;}
+.exp-item .ename{font-size:.75rem;color:var(--muted);}
+.exp-item .ecost{font-family:'Orbitron',sans-serif;font-size:.9rem;color:var(--red);font-weight:700;margin-top:.2rem;}
+.exp-item.paid{border-color:rgba(57,255,20,.3);}
+.exp-item.paid::after{content:'✓ OK';position:absolute;top:.35rem;right:.35rem;font-size:.58rem;color:var(--neon);font-weight:700;}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.act-btn{flex:1;min-width:130px;padding:.9rem;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;cursor:pointer;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;transition:all .2s;text-align:center;}
+.act-btn:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-1px);}
+.act-btn.hl{background:linear-gradient(135deg,rgba(155,89,255,.18),rgba(0,180,255,.08));border-color:var(--purple);}
+.act-btn.hl:hover{border-color:var(--blue);}
+.act-btn .aico{font-size:1.4rem;display:block;margin-bottom:.25rem;}
+.act-btn .asub{font-size:.7rem;color:var(--muted);margin-top:.15rem;}
+.narr{background:rgba(0,180,255,.05);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:.9rem 1.1rem;margin-bottom:1.5rem;font-size:.87rem;line-height:1.75;}
+.narr .ntitle{font-weight:700;color:var(--blue);margin-bottom:.25rem;font-size:.72rem;text-transform:uppercase;letter-spacing:1px;}
+.debt-item{background:rgba(255,49,49,.07);border:1px solid rgba(255,49,49,.18);border-radius:10px;padding:.7rem 1rem;margin-bottom:.4rem;display:flex;justify-content:space-between;align-items:center;font-size:.82rem;}
+.debt-item .dn{color:var(--text);}.debt-item .da{color:var(--red);font-family:'Orbitron',sans-serif;font-size:.75rem;}
+.next-btn{width:100%;padding:.9rem;background:rgba(0,180,255,.08);border:1px solid var(--blue);color:var(--blue);border-radius:12px;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:.82rem;letter-spacing:1px;transition:all .2s;margin-top:1rem;}
+.next-btn:hover{background:rgba(0,180,255,.18);}
+
+/* ── LOTTERY ── */
+.lcontent{padding:1.5rem;max-width:700px;margin:0 auto;width:100%;padding-bottom:5rem;}
+.lot-header{text-align:center;margin-bottom:1.5rem;}
+.lot-header h2{font-family:'Orbitron',sans-serif;font-size:1.8rem;background:linear-gradient(135deg,var(--purple),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.lot-header p{color:var(--muted);margin-top:.4rem;font-size:.85rem;}
+.ticket-area{background:var(--card);border:2px solid var(--purple);border-radius:20px;padding:1.8rem;margin-bottom:1.5rem;box-shadow:0 0 40px rgba(155,89,255,.18);}
+.num-grid{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.2rem;}
+.nball{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all .2s;border:2px solid var(--border);background:var(--bg);color:var(--muted);user-select:none;}
+.nball.sel{background:linear-gradient(135deg,var(--purple),var(--blue));border-color:transparent;color:#fff;box-shadow:0 0 18px rgba(155,89,255,.5);transform:scale(1.1);}
+.auto-btn{width:100%;padding:.7rem;background:rgba(155,89,255,.1);border:1px solid var(--purple);color:var(--purple);border-radius:10px;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:.75rem;letter-spacing:1px;transition:all .2s;margin-bottom:.8rem;}
+.auto-btn:hover{background:rgba(155,89,255,.2);}
+.countdown-box{background:rgba(155,89,255,.08);border:1px solid var(--purple);border-radius:12px;padding:.9rem;text-align:center;margin-bottom:1.2rem;}
+.cdown-n{font-family:'Orbitron',sans-serif;font-size:2rem;color:var(--purple);}
+.cdown-l{font-size:.72rem;color:var(--muted);margin-top:.15rem;}
+.my-ticket{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.7rem 1rem;margin-bottom:.4rem;display:flex;align-items:center;justify-content:space-between;}
+.tnums{display:flex;gap:.35rem;}
+.mball{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--blue));display:flex;align-items:center;justify-content:center;font-size:.6rem;font-family:'Orbitron',sans-serif;font-weight:700;color:#fff;}
+.tdate{font-size:.68rem;color:var(--muted);}
+.lot-sim-note{background:rgba(255,49,49,.06);border:1px solid rgba(255,49,49,.2);border-radius:10px;padding:.65rem 1rem;font-size:.72rem;color:var(--muted);margin-bottom:1rem;text-align:center;}
+.lot-sim-note strong{color:var(--red);}
+
+/* ── DRAW ── */
+#screen-draw{justify-content:center;align-items:center;padding:2rem;text-align:center;background:radial-gradient(ellipse at center,#1a0533 0%,#0A0E1A 70%);}
+.draw-wrap{max-width:600px;width:100%;}
+.draw-title{font-family:'Orbitron',sans-serif;font-size:1.7rem;color:var(--gold);margin-bottom:1.5rem;animation:pulse-glow 1s ease-in-out infinite alternate;}
+.draw-balls{display:flex;gap:1rem;justify-content:center;margin:2rem 0;flex-wrap:wrap;}
+.dball{width:68px;height:68px;border-radius:50%;border:3px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:900;color:var(--muted);transition:all .5s;}
+.dball.rev{background:linear-gradient(135deg,var(--gold),var(--gold2));border-color:var(--gold);color:#000;box-shadow:0 0 30px rgba(255,215,0,.6);transform:scale(1.1);}
+
+/* ── WIN ── */
+#screen-win{justify-content:center;align-items:center;padding:2rem;text-align:center;padding-bottom:5rem;background:radial-gradient(ellipse at center,#1a1200 0%,#0A0E1A 70%);}
+.win-wrap{max-width:720px;width:100%;}
+.win-title{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,6vw,3.5rem);font-weight:900;background:linear-gradient(135deg,var(--gold),#fff,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:pulse-glow .8s ease-in-out infinite alternate;}
+.win-amount{font-family:'Orbitron',sans-serif;font-size:clamp(2.5rem,8vw,5rem);color:var(--gold);font-weight:900;text-shadow:0 0 40px rgba(255,215,0,.8);margin:.8rem 0;}
+.win-sim-box{background:rgba(255,49,49,.07);border:1px solid rgba(255,49,49,.25);border-radius:12px;padding:.9rem 1.2rem;font-size:.78rem;color:var(--muted);margin:1rem 0;line-height:1.7;}
+.win-sim-box strong{color:var(--red);}
+.spend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:.9rem;margin:1.5rem 0;text-align:left;}
+.spend-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.1rem;cursor:pointer;transition:all .3s;}
+.spend-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 30px rgba(255,215,0,.12);}
+.spend-card .se{font-size:2rem;margin-bottom:.4rem;}
+.spend-card .sn{font-weight:700;font-size:.9rem;}
+.spend-card .sp{color:var(--gold);font-family:'Orbitron',sans-serif;font-size:.8rem;margin-top:.2rem;}
+.spend-card .sd{color:var(--muted);font-size:.72rem;margin-top:.2rem;}
+.confetti-area{position:fixed;inset:0;pointer-events:none;z-index:100;overflow:hidden;}
+.cp{position:absolute;width:8px;height:8px;border-radius:2px;animation:confetti-fall linear infinite;}
+
+/* ── BANKRUPT ── */
+#screen-bankrupt{justify-content:center;align-items:center;padding:2rem;text-align:center;background:radial-gradient(ellipse at center,#1a0000 0%,#0A0E1A 70%);}
+.bank-emoji{font-size:5rem;margin-bottom:1rem;animation:shake .5s ease-in-out infinite;}
+.bank-title{font-family:'Orbitron',sans-serif;font-size:2rem;color:var(--red);margin-bottom:.5rem;}
+.bank-msg{color:var(--muted);max-width:400px;margin:0 auto 1.5rem;line-height:1.7;}
+
+/* ── GENERIC MODAL ── */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;justify-content:center;align-items:center;padding:1rem;}
+.modal-ov.open{display:flex;}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem;max-width:480px;width:100%;position:relative;}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;}
+.modal-box h3{font-family:'Orbitron',sans-serif;margin-bottom:.5rem;}
+.modal-box p{color:var(--muted);line-height:1.6;margin-bottom:.75rem;}
+.spend-scene{height:150px;border-radius:12px;margin-bottom:1rem;display:flex;align-items:center;justify-content:center;font-size:5.5rem;position:relative;overflow:hidden;}
+
+/* ── TOAST ── */
+.toast-c{position:fixed;bottom:3rem;right:1.5rem;z-index:300;display:flex;flex-direction:column;gap:.4rem;}
+.toast{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.85rem 1.3rem;font-size:.85rem;min-width:220px;animation:slide-in .3s ease,fade-out .3s ease 2.7s forwards;box-shadow:0 10px 30px rgba(0,0,0,.5);}
+.toast.s{border-color:var(--neon);color:var(--neon);}
+.toast.e{border-color:var(--red);color:var(--red);}
+.toast.i{border-color:var(--blue);color:var(--blue);}
+.toast.g{border-color:var(--gold);color:var(--gold);}
+
+@media(max-width:520px){
+  .lang-grid{grid-template-columns:repeat(3,1fr);}
+  .lang-btn{padding:.9rem .3rem;}
+  .hud{padding:.5rem 1rem;}
+  .gcontent,.lcontent{padding:1rem;padding-bottom:5rem;}
+  .nball{width:40px;height:40px;font-size:.82rem;}
+  .draw-balls{gap:.6rem;}
+  .dball{width:54px;height:54px;font-size:1.1rem;}
+}
+</style>
+</head>
+<body>
+<!-- STARS + CITY BG -->
+<div class="stars-bg"></div>
+<svg class="city-silhouette" viewBox="0 0 1440 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
+  <defs><linearGradient id="cg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#0d1b3e;stop-opacity:1"/><stop offset="100%" style="stop-color:#07101f;stop-opacity:1"/></linearGradient></defs>
+  <path fill="url(#cg)" d="M0,180 L0,120 L20,120 L20,80 L30,80 L30,60 L40,60 L40,80 L50,80 L50,100 L70,100 L70,70 L80,70 L80,50 L90,50 L90,40 L100,40 L100,50 L110,50 L110,70 L130,70 L130,110 L150,110 L150,75 L160,75 L160,55 L170,55 L170,45 L180,45 L180,35 L190,35 L190,45 L200,45 L200,55 L210,55 L210,75 L230,75 L230,90 L250,90 L250,65 L260,65 L260,50 L275,50 L275,30 L285,30 L285,20 L295,20 L295,30 L305,30 L305,50 L315,50 L315,90 L340,90 L340,80 L355,80 L355,60 L365,60 L365,50 L375,50 L375,60 L385,60 L385,80 L400,80 L400,100 L430,100 L430,70 L445,70 L445,45 L455,45 L455,35 L465,35 L465,45 L475,45 L475,70 L500,70 L500,90 L520,90 L520,65 L535,65 L535,48 L548,48 L548,38 L558,38 L558,28 L568,28 L568,38 L578,38 L578,48 L590,48 L590,65 L615,65 L615,85 L640,85 L640,60 L655,60 L655,40 L668,40 L668,25 L678,25 L678,15 L688,15 L688,25 L698,25 L698,40 L710,40 L710,60 L730,60 L730,80 L760,80 L760,70 L775,70 L775,55 L788,55 L788,42 L798,42 L798,55 L808,55 L808,70 L825,70 L825,90 L850,90 L850,65 L865,65 L865,45 L878,45 L878,30 L888,30 L888,45 L898,45 L898,65 L920,65 L920,85 L950,85 L950,70 L965,70 L965,50 L978,50 L978,38 L988,38 L988,50 L998,50 L998,70 L1020,70 L1020,90 L1050,90 L1050,65 L1065,65 L1065,48 L1078,48 L1078,35 L1088,35 L1088,48 L1098,48 L1098,65 L1120,65 L1120,80 L1145,80 L1145,55 L1158,55 L1158,40 L1170,40 L1170,30 L1180,30 L1180,40 L1190,40 L1190,55 L1210,55 L1210,75 L1240,75 L1240,60 L1255,60 L1255,45 L1268,45 L1268,55 L1278,55 L1278,60 L1290,60 L1290,80 L1315,80 L1315,90 L1340,90 L1340,70 L1355,70 L1355,55 L1368,55 L1368,45 L1378,45 L1378,55 L1388,55 L1388,70 L1410,70 L1410,100 L1440,100 L1440,180 Z"/>
+  <g fill="rgba(255,215,0,0.1)"><rect x="283" y="25" width="4" height="4"/><rect x="291" y="35" width="4" height="4"/><rect x="557" y="32" width="4" height="4"/><rect x="677" y="18" width="4" height="4"/><rect x="877" y="33" width="4" height="4"/><rect x="1087" y="39" width="4" height="4"/><rect x="1179" y="33" width="4" height="4"/></g>
+</svg>
+
+<!-- FLOATING RIBBON -->
+<div class="ribbon" id="ribbon"><span class="ribbon-badge" id="rbadge">SIMULATION</span><span id="rtext">Free entertainment simulation · No real money · JEZ is fictional currency · Not gambling</span></div>
+
+<!-- TOAST -->
+<div class="toast-c" id="toastC"></div>
+<!-- CONFETTI -->
+<div class="confetti-area" id="confetti"></div>
+<!-- GENERIC MODAL -->
+<div class="modal-ov" id="modalOv"><div class="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><div id="modalBody"></div></div></div>
+<!-- LEGAL MODAL -->
+<div class="overlay" id="legalOv">
+  <div class="legal-box">
+    <div class="legal-logo">⚖️ JEZWIN</div>
+    <div class="legal-alert-badge" id="lbadge">🚫 NOT REAL GAMBLING</div>
+    <div class="legal-sec"><h4 id="lh1">What is JEZWIN?</h4><p id="lp1">JEZWIN is a free entertainment simulation game. Not a gambling platform. JEZ is fictional currency with zero real-world value.</p></div>
+    <div class="legal-sec"><h4 id="lh2">No Payments Ever</h4><p id="lp2">This platform will NEVER ask for credit cards, bank accounts, or any real payment. Registration needs only a username.</p></div>
+    <div class="legal-sec"><h4 id="lh3">Not Real Gambling</h4><p id="lp3">JEZWIN does not constitute gambling under any jurisdiction. The lottery mechanic uses fictional credits only. No real prizes exist.</p></div>
+    <div class="legal-sec"><h4 id="lh4">Age & Responsibility</h4><p id="lp4">Intended for users 13+. If you or someone you know struggles with gambling addiction, please seek professional help.</p></div>
+    <div class="legal-sec"><h4 id="lh5">Data & Privacy</h4><p id="lp5">Game progress is stored in your browser only. No personal data is transmitted to any server.</p></div>
+    <div style="margin-top:.8rem">
+      <div class="check-row"><input type="checkbox" id="c1" onchange="chkLegal()"><label for="c1" id="cl1">I understand JEZWIN is a simulation game, not real gambling or a real lottery.</label></div>
+      <div class="check-row"><input type="checkbox" id="c2" onchange="chkLegal()"><label for="c2" id="cl2">I confirm JEZ currency has no real-world monetary value.</label></div>
+      <div class="check-row"><input type="checkbox" id="c3" onchange="chkLegal()"><label for="c3" id="cl3">I understand I will never be asked for real money or credit cards.</label></div>
+    </div>
+    <button class="legal-accept" id="lbtn" onclick="acceptLegal()" disabled>✓ I UNDERSTAND – ENTER SIMULATION</button>
+    <p class="legal-footer-note" id="lfooter">By proceeding you agree to the above. For entertainment purposes only. © JEZWIN Simulation</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ -->
+<!-- SCREEN 1: LANGUAGE SELECT       -->
+<!-- ════════════════════════════════ -->
+<div class="screen active" id="screen-lang">
+  <div class="lang-wrap" style="position:relative;z-index:2">
+    <div class="lang-logo">JEZWIN</div>
+    <div class="lang-tagline">LIFE SIMULATION GAME</div>
+    <p class="lang-subtitle">Choose your language to continue<br>Devam etmek için dilinizi seçin · 选择语言继续 · Elige tu idioma · Выберите язык</p>
+    <div class="lang-grid">
+      <button class="lang-btn" onclick="pickLang('en')">
+        <span class="flag">🇬🇧</span><span class="lname">English</span><span class="lnative">English</span>
+      </button>
+      <button class="lang-btn" onclick="pickLang('tr')">
+        <span class="flag">🇹🇷</span><span class="lname">Türkçe</span><span class="lnative">Turkish</span>
+      </button>
+      <button class="lang-btn" onclick="pickLang('zh')">
+        <span class="flag">🇨🇳</span><span class="lname">中文</span><span class="lnative">Chinese</span>
+      </button>
+      <button class="lang-btn" onclick="pickLang('es')">
+        <span class="flag">🇪🇸</span><span class="lname">Español</span><span class="lnative">Spanish</span>
+      </button>
+      <button class="lang-btn" onclick="pickLang('ru')">
+        <span class="flag">🇷🇺</span><span class="lname">Русский</span><span class="lnative">Russian</span>
+      </button>
+    </div>
+    <div class="lang-disclaimer">
+      <strong>🚫 DISCLAIMER:</strong> JEZWIN is a 100% free entertainment simulation. No real money, no gambling, no credit cards. JEZ is a fictional currency with zero real-world value. This game does not promote gambling.
+      <br><strong>🚫 UYARI:</strong> JEZWIN ücretsiz bir eğlence simülasyonudur. Gerçek para, kumar veya kredi kartı içermez.
+      <br><strong>🚫 免责声明:</strong> JEZWIN是免费娱乐模拟游戏，不涉及真实货币或赌博。
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ -->
+<!-- SCREEN 2: LANDING               -->
+<!-- ════════════════════════════════ -->
+<div class="screen content" id="screen-landing" style="justify-content:center;align-items:center;text-align:center;padding:2rem;padding-bottom:5rem">
+  <div class="landing-wrap">
+    <div class="logo-main">JEZWIN</div>
+    <div class="logo-sub" id="ls">Change Your Life</div>
+    <div class="sim-pill">🎭 <span id="lpill">FREE SIMULATION · NOT GAMBLING</span></div>
+    <p class="landing-tag" id="ltag">A life simulation. Start with nothing. Play the lottery. See what JEZ can buy you.</p>
+    <button class="btn-primary" onclick="goReg()" id="lcta">START YOUR LIFE →</button>
+    <div class="landing-legal" style="margin-top:1.5rem">
+      <div class="ll-head">⚖️ <span id="lltitle">LEGAL DISCLAIMER</span></div>
+      <div class="ll-body" id="llbody">
+        <strong>NOT REAL GAMBLING.</strong> JEZWIN is a 100% free entertainment simulation.
+        JEZ is fictional currency with zero real-world value. No real money, credit cards, or payments of any kind are involved or will ever be requested.
+        This game does not promote gambling and is not affiliated with any real lottery.
+        For entertainment only. If you have concerns about gambling addiction, please seek professional help.
+      </div>
+    </div>
+    <div class="change-lang-link">🌐 <span onclick="showScreen('lang')" id="cllink">Change language</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ -->
+<!-- SCREEN 3: REGISTER              -->
+<!-- ════════════════════════════════ -->
+<div class="screen content" id="screen-register" style="justify-content:center;align-items:center;padding:2rem;padding-bottom:5rem">
+  <div class="reg-card">
+    <h2 id="rgtitle">🚀 Create Your Life</h2>
+    <p class="reg-sub" id="rgsub">No email. No credit card. Just a username and a dream.</p>
+    <div class="form-group"><label id="rglbl1">Your Name</label><input type="text" id="iName" placeholder="Alex" maxlength="20"></div>
+    <div class="form-group"><label id="rglbl2">Username</label><input type="text" id="iUser" placeholder="lucky_alex_99" maxlength="20"></div>
+    <div class="credit-preview"><div class="big-n">50</div><p id="rgcred">Starting Credits – Your survival fund</p></div>
+    <button class="btn-primary" onclick="startGame()" style="width:100%" id="rgbtn">BEGIN MY JOURNEY →</button>
+    <div class="reg-legal" id="rglegal">
+      🎭 <strong>Simulation only.</strong> JEZ currency has no real value. No payments required. Credit card / bank information will NEVER be requested.
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ -->
+<!-- SCREEN 4: GAME MAIN             -->
+<!-- ════════════════════════════════ -->
+<div class="screen" id="screen-game">
+  <div class="hud">
+    <div class="hud-logo">JEZWIN</div>
+    <div class="hud-stats">
+      <div class="hud-stat"><span class="lbl" id="hday">DAY</span><span class="val dv" id="vday">1</span></div>
+      <div class="hud-stat"><span class="lbl" id="hcr">CREDITS</span><span class="val cv" id="vcr">50</span></div>
+      <div class="hud-stat"><span class="lbl">JEZ</span><span class="val jv" id="vjez">0</span></div>
+      <div class="draw-badge" id="dbadge">🎯 DRAW IN 14 DAYS</div>
+      <div class="sim-tag" id="simtag">SIMULATION</div>
+    </div>
+    <div class="hud-user" id="huduser">@player</div>
+  </div>
+  <div class="gcontent content">
+    <div class="bar-wrap">
+      <div class="bar-labels"><span id="blbl">SURVIVAL METER</span><span id="bval">50/50</span></div>
+      <div class="bar-outer"><div class="bar-inner" id="bar" style="width:100%"></div></div>
+    </div>
+    <div class="loc-card">
+      <div class="loc-scene street" id="lscene">
+        <div style="position:relative;z-index:2">
+          <div class="loc-badge" id="lbadgeEl" style="background:rgba(255,49,49,.2);color:#FF3131">📍 STREET</div>
+          <div class="loc-name" id="lname">Homeless District</div>
+          <div class="loc-desc" id="ldesc">No home. No money. This is where your story begins.</div>
+        </div>
+      </div>
+    </div>
+    <div class="narr"><div class="ntitle" id="ntitle">TODAY'S SITUATION</div><div id="ntext">You wake up on a park bench...</div></div>
+    <div class="sec-title" id="exptitle">📋 DAILY EXPENSES</div>
+    <div class="exp-grid" id="expGrid"></div>
+    <div id="debtSec" style="display:none">
+      <div class="sec-title" style="color:var(--red)">🚨 DEBTS & PROBLEMS</div>
+      <div id="debtList"></div>
+    </div>
+    <div class="sec-title" id="acttitle">⚡ ACTIONS</div>
+    <div class="actions" id="actArea"></div>
+    <button class="next-btn" onclick="nextDay()">⏩ <span id="ndbtn">NEXT DAY</span></button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ -->
+<!-- SCREEN 5: LOTTERY               -->
+<!-- ════════════════════════════════ -->
+<div class="screen" id="screen-lottery">
+  <div class="hud">
+    <div class="hud-logo">🎱 CHANGE LIFE</div>
+    <div class="hud-stats">
+      <div class="hud-stat"><span class="lbl" id="lhcr">CREDITS</span><span class="val cv" id="lhvcr">50</span></div>
+      <div class="draw-badge" id="lhbadge">DRAW IN 14 DAYS</div>
+      <div class="sim-tag" id="lhsim">SIMULATION</div>
+    </div>
+    <button class="btn-secondary" onclick="showScreen('game')" style="font-size:.75rem;padding:.35rem .9rem" id="lhback">← BACK</button>
+  </div>
+  <div class="lcontent content">
+    <div class="lot-header"><h2 id="ltitle">🏆 JEZWIN LOTTERY</h2><p id="ltsub">Pick 6 numbers (1-49). Each row costs 1 credit.</p></div>
+    <div class="lot-sim-note"><strong>🎭 SIMULATION:</strong> <span id="lotsim">No real money. JEZ is fictional. This is entertainment only.</span></div>
+    <div class="countdown-box"><div class="cdown-n" id="cdown">14</div><div class="cdown-l" id="cdownl">days until next draw</div></div>
+    <div class="ticket-area">
+      <div style="font-size:.72rem;color:var(--muted);text-align:center;margin-bottom:.7rem" id="pickl">Pick 6 numbers from 1 to 49</div>
+      <div class="num-grid" id="numGrid"></div>
+      <button class="auto-btn" onclick="autoPick()" id="abtn">⚡ AUTO PICK LUCKY NUMBERS</button>
+      <button class="btn-primary" onclick="buyTicket()" style="width:100%" id="buybtn">🎟️ BUY TICKET (1 CREDIT)</button>
+    </div>
+    <div class="sec-title" id="mylbl">MY TICKETS</div>
+    <div id="myTickets"><p style="color:var(--muted);font-size:.82rem;text-align:center;padding:1rem" id="notix">No tickets yet.</p></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ -->
+<!-- SCREEN 6: DRAW                  -->
+<!-- ════════════════════════════════ -->
+<div class="screen" id="screen-draw" style="background:radial-gradient(ellipse at center,#1a0533 0%,#0A0E1A 70%)">
+  <div class="draw-wrap content" style="text-align:center;padding:2rem;margin:auto">
+    <div class="draw-title" id="dtitle">🎰 LIVE DRAW</div>
+    <p style="color:var(--muted);margin-bottom:.5rem" id="dsub">The balls are spinning...</p>
+    <div class="draw-balls" id="drawBalls"></div>
+    <div id="drawRes" style="margin-top:2rem"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ -->
+<!-- SCREEN 7: WIN                   -->
+<!-- ════════════════════════════════ -->
+<div class="screen" id="screen-win" style="background:radial-gradient(ellipse at center,#1a1200 0%,#0A0E1A 70%)">
+  <div class="win-wrap content" style="padding:2rem 2rem 5rem;margin:auto">
+    <div style="font-size:3.5rem;margin-bottom:.4rem">🏆</div>
+    <div class="win-title" id="wtitle">YOU WON!</div>
+    <div class="win-amount" id="wamt">450,000 JEZ</div>
+    <div class="win-sim-box" id="wsim">🎭 <strong>SIMULATION REMINDER:</strong> This is fictional JEZ currency. No real money has been won. JEZWIN is entertainment only.</div>
+    <p style="color:var(--muted);margin-bottom:.5rem;font-size:.88rem" id="wsub">Here's what you could do with your winnings:</p>
+    <div class="spend-grid" id="spendGrid"></div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1rem">
+      <button class="btn-primary" onclick="showScreen('game')" id="wcont">CONTINUE →</button>
+      <button class="btn-secondary" onclick="playAgain()" id="wrst">START OVER</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ -->
+<!-- SCREEN 8: BANKRUPT              -->
+<!-- ════════════════════════════════ -->
+<div class="screen" id="screen-bankrupt" style="background:radial-gradient(ellipse at center,#1a0000 0%,#0A0E1A 70%)">
+  <div class="content" style="text-align:center;padding:2rem;padding-bottom:5rem;max-width:500px;margin:auto">
+    <div class="bank-emoji">💀</div>
+    <div class="bank-title" id="btitle">GAME OVER</div>
+    <p class="bank-msg" id="bmsg">Your credits ran out. But every legend had a bad start...</p>
+    <div id="bevents" style="max-width:400px;margin:1rem auto"></div>
+    <button class="btn-primary" onclick="playAgain()">🔄 <span id="brst">TRY AGAIN</span></button>
+  </div>
+</div>
+<script>
+// ══════════════ TRANSLATIONS ══════════════
+const T={
+en:{
+  lbadge:"🚫 NOT REAL GAMBLING",
+  lh1:"🎮 What is JEZWIN?",lp1:"JEZWIN is a <strong>free entertainment simulation game</strong>. It is NOT a gambling platform. No real money involved at any stage. JEZ is fictional in-game currency with zero real-world value.",
+  lh2:"💳 No Payments Ever",lp2:"This platform will <strong>NEVER</strong> ask for your credit card, bank account, crypto, or any payment. Registration requires only a username. Any site claiming to be JEZWIN and asking for money is a <strong>SCAM</strong>.",
+  lh3:"🎲 Not Real Gambling",lp3:"JEZWIN does not constitute gambling under any jurisdiction. The lottery mechanic uses fictional credits only. No real prizes or winnings exist. This game shows what fictional winnings could mean — not to encourage real gambling.",
+  lh4:"🔞 Age & Responsibility",lp4:"Intended for users aged 13 and above. If you or someone you know struggles with gambling addiction, please contact a professional helpline in your country. Playing JEZWIN does not substitute real financial planning.",
+  lh5:"📊 Data & Privacy",lp5:"JEZWIN stores game progress in your browser's local storage only. No personal data is transmitted to any server. No accounts are created on external databases.",
+  cl1:"I understand JEZWIN is a simulation game and NOT real gambling or a real lottery.",
+  cl2:"I confirm that JEZ currency has zero real-world monetary value.",
+  cl3:"I understand I will never be asked for real money, credit cards, or any payments.",
+  lbtn:"✓ I UNDERSTAND – ENTER THE SIMULATION",
+  lfooter:"By proceeding you agree to these terms. For entertainment only. © JEZWIN Simulation — Not affiliated with any real lottery.",
+  ribbon:"🎭 FREE SIMULATION · No real money · JEZ is fictional currency · Not gambling · Entertainment only",
+  rbadge:"SIMULATION",
+  ls:"Change Your Life",lpill:"FREE SIMULATION · NOT GAMBLING",
+  ltag:"A life simulation. Start with nothing. Play the lottery. See what JEZ can buy you.",
+  lcta:"START YOUR LIFE →",lltitle:"LEGAL DISCLAIMER",
+  llbody:'<strong>NOT REAL GAMBLING.</strong> JEZWIN is 100% free entertainment. JEZ is fictional currency with zero value. No real money or credit cards ever. Not affiliated with any real lottery. If you have gambling concerns, seek professional help.',
+  cllink:"Change language",
+  rgtitle:"🚀 Create Your Life",rgsub:"No email. No credit card. Just a username and a dream.",
+  rglbl1:"Your Name",rglbl2:"Username",rgcred:"Starting Credits – Your survival fund",
+  rgbtn:"BEGIN MY JOURNEY →",
+  rglegal:'🎭 <strong>Simulation only.</strong> JEZ has no real value. No payments required. Credit card / bank info will NEVER be requested.',
+  hday:"DAY",hcr:"CREDITS",simtag:"SIMULATION",
+  dbadge:d=>`🎯 DRAW IN ${d} DAYS`,blbl:"SURVIVAL METER",
+  exptitle:"📋 DAILY EXPENSES",acttitle:"⚡ ACTIONS",ndbtn:"NEXT DAY",
+  ntitle:"TODAY'S SITUATION",
+  nstart:"You wake up on a park bench. Your stomach growls. 50 credits, zero JEZ. Somewhere in the city, the Change Life lottery shop glows with neon lights. Maybe today is your day...",
+  nday:(d,c)=>`Day ${d}. Credits remaining: ${c}. The city never sleeps. Will today be different?`,
+  nlow:"Credits running low. The anxiety sets in. Be smart with every choice.",
+  ncrit:"⚠️ DANGER ZONE. Only a few credits left. One wrong move and the streets swallow you whole.",
+  lbadgeEl:"📍 STREET",lname:"Homeless District",ldesc:"No home. No money. This is where your story begins.",
+  ltitle:"🏆 JEZWIN LOTTERY",ltsub:"Pick 6 numbers (1-49). Each row costs 1 credit. Draw every 14 days.",
+  lotsim:"No real money. JEZ is fictional. This is entertainment only.",
+  cdownl:"days until next draw",pickl:"Pick 6 numbers from 1 to 49",
+  abtn:"⚡ AUTO PICK LUCKY NUMBERS",buybtn:"🎟️ BUY TICKET (1 CREDIT)",
+  mylbl:"MY TICKETS THIS CYCLE",notix:"No tickets yet. Your fate is unwritten.",
+  lhcr:"CREDITS",lhback:"← BACK",
+  dtitle:"🎰 LIVE DRAW IN PROGRESS",dsub:"The balls are spinning...",
+  wtitle:"YOU WON!",wsub:"Here's what you could do with your winnings:",
+  wsim:'🎭 <strong>SIMULATION REMINDER:</strong> This is fictional JEZ currency. No real money has been won. JEZWIN is entertainment only — not a real lottery.',
+  wcont:"CONTINUE PLAYING →",wrst:"START OVER",
+  btitle:"GAME OVER",bmsg:"Your credits ran out. The streets claimed you. But every legend had a bad start...",brst:"TRY AGAIN",
+  survive_done:"Already survived today!",no_cr:"Not enough credits!",
+  survive_ok:"🍜 Found food. Survived!",work_ok:g=>`💼 Part-time gig! +${g} credits`,
+  beg_ok:g=>`🙏 Someone helped! +${g} credits`,beg_no:"🤷 Nobody paid attention.",
+  sel6:"Select 6 numbers first!",tix_ok:n=>`🎟️ Ticket bought! ${n}`,
+  already6:"Already 6 numbers selected!",
+  asurvive:"🍜 Eat & Drink",asurvivesub:"Daily survival (-1 credit)",
+  alottery:"🎰 Play Lottery",alotsub:"Go to Change Life (-1 credit)",
+  awork:"💼 Find Work",aworksub:"Earn +0.5 credits (part-time)",
+  abeg:"🙏 Ask for Help",abegsub:"Maybe +0.2 credits",
+  daymsg:d=>`📅 Day ${d}`,
+  debts:["🚨 Bailiff arrived! They took your cardboard box.","👊 Street gang wants money. You ran away (lost credits).","⚡ Random tax fine arrived. You have no mailbox.","🐀 A rat stole your last snack.","🌧️ Rain soaked your lottery ticket.","📱 Phone thief got your imaginary phone.","💊 Got a cold — spent credits on medicine."],
+  nomatch:m=>`${m} matches. Not this time...`,
+  cont_btn:"CONTINUE",
+  expenses:[{n:"Food & Water",e:"🍜",c:1,d:"Can't skip this"},{n:"Shelter",e:"🏚️",c:0,d:"Homeless = free"},{n:"Water",e:"💧",c:0,d:"Public fountain"}],
+  winItems:[{e:"🏠",n:"Buy a Flat",p:"120,000 JEZ",d:"2BR apartment in city center"},{e:"🚗",n:"New Car",p:"45,000 JEZ",d:"Shiny electric SUV"},{e:"✈️",n:"World Trip",p:"80,000 JEZ",d:"6 months around the world"},{e:"💎",n:"Jewelry & Fashion",p:"30,000 JEZ",d:"Look like a millionaire"},{e:"🍽️",n:"Restaurant Chain",p:"200,000 JEZ",d:"Start your food empire"},{e:"📱",n:"All Gadgets",p:"8,000 JEZ",d:"iPhone, MacBook, everything"},{e:"🎓",n:"Fund Education",p:"50,000 JEZ",d:"University paid in full"},{e:"🐕",n:"Luxury Pets",p:"12,000 JEZ",d:"With a mansion for them"}],
+  spend_note:"✨ With this fictional JEZ you could live this dream! (JEZ has no real value)",
+  hooray:"AMAZING! 🎉",
+},
+tr:{
+  lbadge:"🚫 GERÇEK KUMAR DEĞİL",
+  lh1:"🎮 JEZWIN Nedir?",lp1:"JEZWIN tamamen <strong>ücretsiz bir eğlence simülasyonudur</strong>. Kumar platformu DEĞİLDİR. Hiçbir aşamada gerçek para söz konusu değildir. JEZ, gerçek dünyada sıfır değeri olan kurgusal bir oyun içi para birimidir.",
+  lh2:"💳 Asla Ödeme Yok",lp2:"Bu platform ASLA kredi kartı, banka hesabı, kripto para veya herhangi bir ödeme talep etmeyecektir. Kayıt için yalnızca kullanıcı adı yeterlidir. JEZWIN adına para isteyen herhangi bir site <strong>DOLANDIRICILIKTIR</strong>.",
+  lh3:"🎲 Gerçek Kumar Değil",lp3:"JEZWIN, hiçbir yargı bölgesinde kumar teşkil etmez. Loto mekaniği yalnızca kurgusal krediler kullanır. Gerçek ödül veya kazanç mevcut değildir. Bu oyun, hayali kazançların neler sağlayabileceğini göstermek içindir; gerçek kumara teşvik etmez.",
+  lh4:"🔞 Yaş ve Sorumluluk",lp4:"13 yaş üzeri kullanıcılar için tasarlanmıştır. Kumar bağımlılığı yaşıyorsanız veya çevrenizde bu sorunu yaşayan biri varsa lütfen profesyonel yardım alın. JEZWIN oynamak gerçek finansal planlama yerine geçmez.",
+  lh5:"📊 Veri ve Gizlilik",lp5:"JEZWIN yalnızca tarayıcınızın yerel depolama alanını kullanır. Hiçbir kişisel veri herhangi bir sunucuya iletilmez. Harici veritabanlarında hesap oluşturulmaz.",
+  cl1:"JEZWIN'in simülasyon oyunu olduğunu, gerçek kumar veya loto olmadığını anlıyorum.",
+  cl2:"JEZ para biriminin gerçek dünyada hiçbir maddi değeri olmadığını onaylıyorum.",
+  cl3:"Gerçek para, kredi kartı veya herhangi bir ödeme istenmeyeceğini anlıyorum.",
+  lbtn:"✓ ANLADIM – SİMÜLASYONA GİR",
+  lfooter:"Devam ederek bu koşulları kabul etmiş olursunuz. Yalnızca eğlence amaçlıdır. © JEZWIN Simülasyonu — Gerçek hiçbir lotoyla bağlantısı yoktur.",
+  ribbon:"🎭 ÜCRETSİZ SİMÜLASYON · Gerçek para yok · JEZ kurgusal para birimidir · Kumar değil · Yalnızca eğlence",
+  rbadge:"SİMÜLASYON",
+  ls:"Hayatını Değiştir",lpill:"ÜCRETSİZ SİMÜLASYON · KUMAR DEĞİL",
+  ltag:"Bir hayat simülasyonu. Sıfırdan başla. Loto oyna. JEZ ile neler alabileceğini gör.",
+  lcta:"HAYATINA BAŞLA →",lltitle:"YASAL UYARI",
+  llbody:'<strong>GERÇEK KUMAR DEĞİL.</strong> JEZWIN %100 ücretsiz eğlence simülasyonudur. JEZ kurgusal para birimidir, gerçek değeri yoktur. Asla gerçek para veya kredi kartı istenmez. Gerçek hiçbir lotoyla bağlantısı yoktur. Kumar konusunda endişeniz varsa profesyonel yardım alın.',
+  cllink:"Dili değiştir",
+  rgtitle:"🚀 Hayatını Yarat",rgsub:"E-posta yok. Kredi kartı yok. Sadece kullanıcı adı ve bir hayal.",
+  rglbl1:"Adın",rglbl2:"Kullanıcı Adı",rgcred:"Başlangıç Kredisi – Hayatta kalma fonun",
+  rgbtn:"YOLCULUĞUMA BAŞLA →",
+  rglegal:'🎭 <strong>Yalnızca simülasyon.</strong> JEZ gerçek değeri yoktur. Ödeme gerekmez. Kredi kartı / banka bilgisi ASLA istenmeyecektir.',
+  hday:"GÜN",hcr:"KREDİ",simtag:"SİMÜLASYON",
+  dbadge:d=>`🎯 ÇEKİLİŞE ${d} GÜN`,blbl:"HAYATTA KALMA",
+  exptitle:"📋 GÜNLÜK GİDERLER",acttitle:"⚡ EYLEMLER",ndbtn:"SONRAKİ GÜN",
+  ntitle:"BUGÜNKÜ DURUM",
+  nstart:"Park bankında uyanıyorsun. Miden gurluyor. 50 kredi, sıfır JEZ. Şehrin bir yerinde Change Life loto dükkanı neon ışıklarıyla parlıyor. Belki bugün senin günün...",
+  nday:(d,c)=>`Gün ${d}. Kalan kredi: ${c}. Şehir uyumaz. Bugün farklı olacak mı?`,
+  nlow:"Krediler azalıyor. Endişe başlıyor. Her seçimi dikkatli yap.",
+  ncrit:"⚠️ TEHLİKE! Birkaç kredi kaldı. Bir yanlış hamle ve sokaklar seni yutacak.",
+  lbadgeEl:"📍 SOKAK",lname:"Evsizler Mahallesi",ldesc:"Ev yok. Para yok. Hikayen burada başlıyor.",
+  ltitle:"🏆 JEZWIN LOTO",ltsub:"6 numara seç (1-49). Her satır 1 kredi. Çekiliş 14 günde bir.",
+  lotsim:"Gerçek para yok. JEZ kurgusaldır. Yalnızca eğlence.",
+  cdownl:"güne kadar çekiliş",pickl:"1'den 49'a kadar 6 numara seç",
+  abtn:"⚡ ŞANSLI SAYILARI OTOMATİK SEÇ",buybtn:"🎟️ BİLET AL (1 KREDİ)",
+  mylbl:"BU DÖNEM BİLETLERİM",notix:"Henüz bilet yok. Kaderiniz yazılmadı.",
+  lhcr:"KREDİ",lhback:"← GERİ",
+  dtitle:"🎰 CANLI ÇEKİLİŞ",dsub:"Toplar dönüyor...",
+  wtitle:"KAZANDIN!",wsub:"Kazandığın JEZ ile neler yapabilirsin:",
+  wsim:'🎭 <strong>SİMÜLASYON HATIRLATMASI:</strong> Bu kurgusal JEZ para birimidir. Gerçek para kazanılmadı. JEZWIN yalnızca eğlence oyunudur.',
+  wcont:"OYNAMAYA DEVAM ET →",wrst:"YENİDEN BAŞLA",
+  btitle:"OYUN BİTTİ",bmsg:"Kredin tükendi. Sokaklar seni aldı. Ama her efsanenin kötü bir başlangıcı vardı...",brst:"TEKRAR DENE",
+  survive_done:"Bugün zaten hayatta kaldın!",no_cr:"Yeterli kredin yok!",
+  survive_ok:"🍜 Yiyecek buldun. Hayatta kaldın!",work_ok:g=>`💼 İş buldun! +${g} kredi`,
+  beg_ok:g=>`🙏 Biri yardım etti! +${g} kredi`,beg_no:"🤷 Kimse ilgilenmedi.",
+  sel6:"Önce 6 numara seç!",tix_ok:n=>`🎟️ Bilet alındı! ${n}`,
+  already6:"Zaten 6 numara seçildi!",
+  asurvive:"🍜 Ye & İç",asurvivesub:"Günlük hayatta kalma (-1 kredi)",
+  alottery:"🎰 Loto Oyna",alotsub:"Change Life'a git (-1 kredi)",
+  awork:"💼 İş Bul",aworksub:"+0.5 kredi kazan (yarı zamanlı)",
+  abeg:"🙏 Yardım İste",abegsub:"Belki +0.2 kredi",
+  daymsg:d=>`📅 Gün ${d}`,
+  debts:["🚨 Haciz Geldi! Karton kutunu aldılar.","👊 Sokak çetesi para istedi. Kaçtın (kredi kaybettin).","⚡ Rastgele vergi cezası geldi. Posta kutun yok.","🐀 Fare son atıştırmalığını çaldı.","🌧️ Yağmur loto biletini ıslattı.","📱 Yankesici hayali telefonunu çaldı.","💊 Hasta oldun — ilaç için kredi harcadın."],
+  nomatch:m=>`${m} numara tuttu. Bu sefer olmadı...`,
+  cont_btn:"DEVAM ET",
+  expenses:[{n:"Yemek & Su",e:"🍜",c:1,d:"Atlanamaz"},{n:"Barınak",e:"🏚️",c:0,d:"Evsizsin, ücretsiz!"},{n:"Su",e:"💧",c:0,d:"Umumi çeşme"}],
+  winItems:[{e:"🏠",n:"Daire Al",p:"120.000 JEZ",d:"Şehir merkezinde 2+1"},{e:"🚗",n:"Sıfır Araba",p:"45.000 JEZ",d:"Elektrikli SUV"},{e:"✈️",n:"Dünya Turu",p:"80.000 JEZ",d:"6 ay dünya turu"},{e:"💎",n:"Mücevher & Moda",p:"30.000 JEZ",d:"Milyoner gibi görün"},{e:"🍽️",n:"Restoran Zinciri",p:"200.000 JEZ",d:"Yiyecek imparatorluğu"},{e:"📱",n:"Tüm Gadget'lar",p:"8.000 JEZ",d:"iPhone MacBook her şey"},{e:"🎓",n:"Eğitim Fonu",p:"50.000 JEZ",d:"Üniversite tamamen ödendi"},{e:"🐕",n:"Lüks Evcil Hayvan",p:"12.000 JEZ",d:"Köşk dahil"}],
+  spend_note:"✨ Bu kurgusal JEZ ile bu hayali yaşayabilirdin! (JEZ'nin gerçek değeri yoktur)",
+  hooray:"HARIKA! 🎉",
+},
+zh:{
+  lbadge:"🚫 非真实赌博",
+  lh1:"🎮 JEZWIN是什么？",lp1:"JEZWIN是一款<strong>免费娱乐模拟游戏</strong>，不是赌博平台。任何阶段均不涉及真实货币。JEZ是无任何实际价值的虚构游戏货币。",
+  lh2:"💳 永不收费",lp2:"本平台绝不会索取信用卡、银行账户、加密货币或任何付款。注册仅需用户名。任何以JEZWIN名义索要金钱的网站均为<strong>诈骗</strong>。",
+  lh3:"🎲 非真实赌博",lp3:"JEZWIN在任何司法管辖区均不构成赌博。彩票机制仅使用虚构积分，不存在任何真实奖品。本游戏旨在展示虚构奖金的乐趣，而非鼓励真实赌博。",
+  lh4:"🔞 年龄与责任",lp4:"适用于13岁以上用户。如您或您认识的人存在赌博问题，请寻求专业帮助。玩JEZWIN不能替代真实的财务规划。",
+  lh5:"📊 数据与隐私",lp5:"JEZWIN仅将游戏进度存储在您的浏览器本地。不传输任何个人数据至服务器。",
+  cl1:"我理解JEZWIN是模拟游戏，不是真实赌博或彩票。",
+  cl2:"我确认JEZ货币在现实中没有任何货币价值。",
+  cl3:"我理解永远不会被要求支付真实货币或信用卡。",
+  lbtn:"✓ 我了解 – 进入模拟游戏",
+  lfooter:"继续即表示您同意上述条款。仅供娱乐。© JEZWIN模拟游戏 — 与任何真实彩票无关。",
+  ribbon:"🎭 免费模拟 · 无真实货币 · JEZ为虚构货币 · 非赌博 · 仅供娱乐",
+  rbadge:"模拟游戏",
+  ls:"改变你的生活",lpill:"免费模拟 · 非赌博",
+  ltag:"人生模拟游戏。从零开始。玩彩票。看看JEZ能买什么。",
+  lcta:"开始我的人生 →",lltitle:"法律声明",
+  llbody:'<strong>非真实赌博。</strong> JEZWIN是100%免费娱乐模拟。JEZ为虚构货币，无实际价值。不涉及任何付款或信用卡。与任何真实彩票无关。如有赌博顾虑，请寻求专业帮助。',
+  cllink:"切换语言",
+  rgtitle:"🚀 创造你的人生",rgsub:"无需邮箱，无需信用卡，只需用户名和梦想。",
+  rglbl1:"你的名字",rglbl2:"用户名",rgcred:"初始积分 – 你的生存基金",
+  rgbtn:"开始我的旅程 →",
+  rglegal:'🎭 <strong>仅供模拟。</strong> JEZ无实际价值。无需付款。绝不索取信用卡或银行信息。',
+  hday:"天",hcr:"积分",simtag:"模拟",
+  dbadge:d=>`🎯 ${d}天后开奖`,blbl:"生存仪表",
+  exptitle:"📋 每日开支",acttitle:"⚡ 行动",ndbtn:"下一天",
+  ntitle:"今日状况",
+  nstart:"你在公园长椅上醒来。肚子咕咕叫。50积分，零JEZ。城市某处，Change Life彩票店的霓虹灯闪烁。也许今天是你的幸运日...",
+  nday:(d,c)=>`第${d}天。剩余积分：${c}。城市永不眠。今天会不同吗？`,
+  nlow:"积分越来越少。焦虑袭来。每个选择都要谨慎。",
+  ncrit:"⚠️ 危险区域。只剩几点积分。一步走错，街头将吞噬你。",
+  lbadgeEl:"📍 街头",lname:"流浪区",ldesc:"没有家。没有钱。这就是你故事的起点。",
+  ltitle:"🏆 JEZWIN彩票",ltsub:"选6个数字（1-49）。每行1积分。每14天开奖。",
+  lotsim:"无真实货币。JEZ是虚构的。这只是娱乐。",
+  cdownl:"天后开奖",pickl:"从1到49选6个数字",
+  abtn:"⚡ 自动选幸运数字",buybtn:"🎟️ 购买彩票（1积分）",
+  mylbl:"本期我的彩票",notix:"还没有彩票。你的命运尚未书写。",
+  lhcr:"积分",lhback:"← 返回",
+  dtitle:"🎰 现场开奖进行中",dsub:"号码球正在旋转...",
+  wtitle:"你赢了！",wsub:"看看你的奖金能买什么：",
+  wsim:'🎭 <strong>模拟提醒：</strong>这是虚构的JEZ货币，没有赢得真实金钱。JEZWIN仅为娱乐游戏。',
+  wcont:"继续游戏 →",wrst:"重新开始",
+  btitle:"游戏结束",bmsg:"积分耗尽。街头夺走了你。但每个传奇都有艰难的开始...",brst:"再试一次",
+  survive_done:"今天已生存！",no_cr:"积分不足！",
+  survive_ok:"🍜 找到食物。生存成功！",work_ok:g=>`💼 兼职工作！+${g}积分`,
+  beg_ok:g=>`🙏 有人帮助了你！+${g}积分`,beg_no:"🤷 没有人理会。",
+  sel6:"先选6个数字！",tix_ok:n=>`🎟️ 购票成功！${n}`,
+  already6:"已选6个数字！",
+  asurvive:"🍜 吃喝",asurvivesub:"每日生存（-1积分）",
+  alottery:"🎰 买彩票",alotsub:"前往Change Life（-1积分）",
+  awork:"💼 找工作",aworksub:"+0.5积分（兼职）",
+  abeg:"🙏 求助",abegsub:"可能+0.2积分",
+  daymsg:d=>`📅 第${d}天`,
+  debts:["🚨 执法人员来了！拿走了你的纸箱。","👊 街头团伙要钱。你逃跑了（损失积分）。","⚡ 随机税单。你没有邮箱。","🐀 老鼠偷走了最后零食。","🌧️ 雨水淋湿了彩票。","📱 小偷拿走了你的想象手机。","💊 生病了——花积分买药。"],
+  nomatch:m=>`${m}个匹配。这次没有...`,
+  cont_btn:"继续",
+  expenses:[{n:"食物&饮水",e:"🍜",c:1,d:"不能跳过"},{n:"住宿",e:"🏚️",c:0,d:"流浪汉免费"},{n:"水",e:"💧",c:0,d:"公共水龙头"}],
+  winItems:[{e:"🏠",n:"买一套房",p:"120,000 JEZ",d:"市中心两居室"},{e:"🚗",n:"新车",p:"45,000 JEZ",d:"崭新电动SUV"},{e:"✈️",n:"环球旅行",p:"80,000 JEZ",d:"环游世界6个月"},{e:"💎",n:"珠宝时尚",p:"30,000 JEZ",d:"百万富翁造型"},{e:"🍽️",n:"餐厅连锁",p:"200,000 JEZ",d:"美食帝国"},{e:"📱",n:"全套数码",p:"8,000 JEZ",d:"iPhone MacBook齐全"},{e:"🎓",n:"资助教育",p:"50,000 JEZ",d:"大学学费全付"},{e:"🐕",n:"豪华宠物",p:"12,000 JEZ",d:"含豪宅"}],
+  spend_note:"✨ 用这笔虚构的JEZ你可以实现梦想！（JEZ无实际价值）",
+  hooray:"太棒了！🎉",
+},
+es:{
+  lbadge:"🚫 NO ES JUEGO REAL",
+  lh1:"🎮 ¿Qué es JEZWIN?",lp1:"JEZWIN es un <strong>juego de simulación de entretenimiento gratuito</strong>. NO es una plataforma de apuestas. En ninguna etapa hay dinero real. JEZ es una moneda ficticia sin ningún valor real.",
+  lh2:"💳 Nunca Se Pide Dinero",lp2:"Esta plataforma NUNCA pedirá su tarjeta de crédito, cuenta bancaria, criptomonedas ni ningún pago. El registro solo requiere un nombre de usuario. Cualquier sitio que pida dinero en nombre de JEZWIN es una <strong>ESTAFA</strong>.",
+  lh3:"🎲 No Es Apuesta Real",lp3:"JEZWIN no constituye juego de azar en ninguna jurisdicción. La mecánica de lotería solo usa créditos ficticios. No existen premios reales. Este juego muestra qué podrían significar las ganancias ficticias.",
+  lh4:"🔞 Edad y Responsabilidad",lp4:"Diseñado para mayores de 13 años. Si usted o alguien que conoce tiene problemas con el juego, busque ayuda profesional.",
+  lh5:"📊 Datos y Privacidad",lp5:"JEZWIN solo almacena el progreso en el almacenamiento local del navegador. No se transmiten datos personales a ningún servidor.",
+  cl1:"Entiendo que JEZWIN es un juego de simulación y no es un juego de azar real.",
+  cl2:"Confirmo que la moneda JEZ no tiene ningún valor monetario real.",
+  cl3:"Entiendo que nunca se me pedirá dinero real, tarjetas de crédito ni pagos.",
+  lbtn:"✓ ENTENDIDO – ENTRAR A LA SIMULACIÓN",
+  lfooter:"Al continuar acepta los términos anteriores. Solo para entretenimiento. © JEZWIN Simulación.",
+  ribbon:"🎭 SIMULACIÓN GRATUITA · Sin dinero real · JEZ es moneda ficticia · No es apuesta · Solo entretenimiento",
+  rbadge:"SIMULACIÓN",
+  ls:"Cambia Tu Vida",lpill:"SIMULACIÓN GRATUITA · NO ES APUESTA",
+  ltag:"Una simulación de vida. Empieza desde cero. Juega a la lotería. Mira qué puede comprar JEZ.",
+  lcta:"EMPIEZA TU VIDA →",lltitle:"AVISO LEGAL",
+  llbody:'<strong>NO ES JUEGO REAL.</strong> JEZWIN es 100% simulación de entretenimiento gratuita. JEZ es moneda ficticia sin valor real. No se requiere ningún pago ni tarjeta. No afiliado a ninguna lotería real. Si tiene preocupaciones sobre apuestas, busque ayuda.',
+  cllink:"Cambiar idioma",
+  rgtitle:"🚀 Crea Tu Vida",rgsub:"Sin email. Sin tarjeta. Solo un nombre de usuario y un sueño.",
+  rglbl1:"Tu Nombre",rglbl2:"Nombre de Usuario",rgcred:"Créditos Iniciales – Tu fondo de supervivencia",
+  rgbtn:"INICIAR MI VIAJE →",
+  rglegal:'🎭 <strong>Solo simulación.</strong> JEZ no tiene valor real. No se requieren pagos. NUNCA se pedirá información de tarjeta o banco.',
+  hday:"DÍA",hcr:"CRÉDITOS",simtag:"SIMULACIÓN",
+  dbadge:d=>`🎯 SORTEO EN ${d} DÍAS`,blbl:"METRO DE SUPERVIVENCIA",
+  exptitle:"📋 GASTOS DIARIOS",acttitle:"⚡ ACCIONES",ndbtn:"SIGUIENTE DÍA",
+  ntitle:"SITUACIÓN DE HOY",
+  nstart:"Despiertas en un banco del parque. Tu estómago gruñe. 50 créditos, cero JEZ. En algún lugar de la ciudad, la tienda Change Life brilla con luces de neón. Quizás hoy sea tu día...",
+  nday:(d,c)=>`Día ${d}. Créditos restantes: ${c}. La ciudad nunca duerme.`,
+  nlow:"Los créditos se agotan. La ansiedad llega. Sé inteligente.",
+  ncrit:"⚠️ ZONA DE PELIGRO. Solo quedan pocos créditos. Un error y las calles te tragarán.",
+  lbadgeEl:"📍 CALLE",lname:"Barrio Sin Techo",ldesc:"Sin hogar. Sin dinero. Aquí comienza tu historia.",
+  ltitle:"🏆 LOTERÍA JEZWIN",ltsub:"Elige 6 números (1-49). Cada fila cuesta 1 crédito. Sorteo cada 14 días.",
+  lotsim:"Sin dinero real. JEZ es ficticio. Solo entretenimiento.",
+  cdownl:"días hasta el próximo sorteo",pickl:"Elige 6 números del 1 al 49",
+  abtn:"⚡ SELECCIÓN AUTOMÁTICA",buybtn:"🎟️ COMPRAR BILLETE (1 CRÉDITO)",
+  mylbl:"MIS BILLETES DE ESTE CICLO",notix:"Sin billetes todavía.",
+  lhcr:"CRÉDITOS",lhback:"← VOLVER",
+  dtitle:"🎰 SORTEO EN VIVO",dsub:"Las bolas están girando...",
+  wtitle:"¡GANASTE!",wsub:"Esto es lo que podrías hacer con tus ganancias:",
+  wsim:'🎭 <strong>RECORDATORIO:</strong> Esta es moneda ficticia JEZ. No se ha ganado dinero real. JEZWIN es solo entretenimiento.',
+  wcont:"CONTINUAR JUGANDO →",wrst:"EMPEZAR DE NUEVO",
+  btitle:"FIN DEL JUEGO",bmsg:"Tus créditos se agotaron. Pero toda leyenda tuvo un mal comienzo...",brst:"INTENTAR DE NUEVO",
+  survive_done:"¡Ya sobreviviste hoy!",no_cr:"¡Sin créditos suficientes!",
+  survive_ok:"🍜 ¡Encontraste comida. Sobreviviste!",work_ok:g=>`💼 ¡Trabajo temporal! +${g} créditos`,
+  beg_ok:g=>`🙏 ¡Alguien ayudó! +${g} crédito`,beg_no:"🤷 Nadie hizo caso.",
+  sel6:"¡Elige 6 números primero!",tix_ok:n=>`🎟️ ¡Billete comprado! ${n}`,
+  already6:"¡Ya elegiste 6 números!",
+  asurvive:"🍜 Comer & Beber",asurvivesub:"Supervivencia diaria (-1 crédito)",
+  alottery:"🎰 Jugar Lotería",alotsub:"Ir a Change Life (-1 crédito)",
+  awork:"💼 Buscar Trabajo",aworksub:"+0.5 créditos (trabajo temporal)",
+  abeg:"🙏 Pedir Ayuda",abegsub:"Quizás +0.2 créditos",
+  daymsg:d=>`📅 Día ${d}`,
+  debts:["🚨 ¡El alguacil llegó! Se llevaron tu caja de cartón.","👊 Pandilla callejera quiere dinero. Escapaste (perdiste créditos).","⚡ Multa fiscal aleatoria. No tienes buzón.","🐀 Una rata robó tu último bocadillo.","🌧️ La lluvia mojó tu billete.","📱 Ladrón robó tu teléfono imaginario.","💊 Te enfermaste — gastaste créditos en medicina."],
+  nomatch:m=>`${m} coincidencias. Esta vez no...`,
+  cont_btn:"CONTINUAR",
+  expenses:[{n:"Comida & Agua",e:"🍜",c:1,d:"No se puede saltar"},{n:"Refugio",e:"🏚️",c:0,d:"Sin hogar = gratis"},{n:"Agua",e:"💧",c:0,d:"Fuente pública"}],
+  winItems:[{e:"🏠",n:"Comprar Piso",p:"120.000 JEZ",d:"Apartamento en centro"},{e:"🚗",n:"Auto Nuevo",p:"45.000 JEZ",d:"SUV eléctrico"},{e:"✈️",n:"Viaje Mundial",p:"80.000 JEZ",d:"6 meses por el mundo"},{e:"💎",n:"Joyas & Moda",p:"30.000 JEZ",d:"Parece millonario"},{e:"🍽️",n:"Cadena Restaurantes",p:"200.000 JEZ",d:"Imperio gastronómico"},{e:"📱",n:"Todos los Gadgets",p:"8.000 JEZ",d:"iPhone MacBook todo"},{e:"🎓",n:"Financiar Educación",p:"50.000 JEZ",d:"Universidad pagada"},{e:"🐕",n:"Mascotas de Lujo",p:"12.000 JEZ",d:"Con mansión incluida"}],
+  spend_note:"✨ ¡Con este JEZ ficticio podrías vivir este sueño! (JEZ no tiene valor real)",
+  hooray:"¡INCREÍBLE! 🎉",
+},
+ru:{
+  lbadge:"🚫 НЕ НАСТОЯЩАЯ АЗАРТНАЯ ИГРА",
+  lh1:"🎮 Что такое JEZWIN?",lp1:"JEZWIN — это <strong>бесплатная развлекательная симуляция</strong>. Это НЕ платформа для азартных игр. На любом этапе не используются реальные деньги. JEZ — вымышленная игровая валюта без реальной ценности.",
+  lh2:"💳 Никаких Платежей",lp2:"Эта платформа НИКОГДА не запросит вашу кредитную карту, банковский счёт или какие-либо платежи. Для регистрации достаточно имени пользователя. Любой сайт, требующий деньги от имени JEZWIN, является <strong>мошенничеством</strong>.",
+  lh3:"🎲 Не Азартная Игра",lp3:"JEZWIN не является азартной игрой ни в одной юрисдикции. Лотерейная механика использует только вымышленные кредиты. Реальных призов не существует. Игра показывает, что можно купить на воображаемые выигрыши.",
+  lh4:"🔞 Возраст и Ответственность",lp4:"Предназначено для пользователей от 13 лет. Если у вас или у ваших знакомых проблемы с азартными играми, обратитесь за профессиональной помощью.",
+  lh5:"📊 Данные и Конфиденциальность",lp5:"JEZWIN хранит прогресс только в локальном хранилище браузера. Никакие личные данные не передаются на серверы.",
+  cl1:"Я понимаю, что JEZWIN — симуляционная игра, а не настоящая азартная игра или лотерея.",
+  cl2:"Я подтверждаю, что валюта JEZ не имеет реальной денежной ценности.",
+  cl3:"Я понимаю, что с меня никогда не попросят реальных денег или кредитных карт.",
+  lbtn:"✓ ПОНЯЛ — ВОЙТИ В СИМУЛЯЦИЮ",
+  lfooter:"Продолжая, вы соглашаетесь с условиями выше. Только для развлечения. © JEZWIN Симуляция.",
+  ribbon:"🎭 БЕСПЛАТНАЯ СИМУЛЯЦИЯ · Без реальных денег · JEZ — вымышленная валюта · Не азартная игра · Только развлечение",
+  rbadge:"СИМУЛЯЦИЯ",
+  ls:"Измени Свою Жизнь",lpill:"БЕСПЛАТНАЯ СИМУЛЯЦИЯ · НЕ АЗАРТНАЯ ИГРА",
+  ltag:"Симуляция жизни. Начни с нуля. Играй в лотерею. Узнай, что можно купить за JEZ.",
+  lcta:"НАЧАТЬ СВОЮ ЖИЗНЬ →",lltitle:"ПРАВОВАЯ ОГОВОРКА",
+  llbody:'<strong>НЕ АЗАРТНАЯ ИГРА.</strong> JEZWIN — 100% бесплатная развлекательная симуляция. JEZ — вымышленная валюта без реальной ценности. Никаких платежей или кредитных карт. Не связана с реальными лотереями.',
+  cllink:"Сменить язык",
+  rgtitle:"🚀 Создай Свою Жизнь",rgsub:"Без почты. Без карты. Только имя пользователя и мечта.",
+  rglbl1:"Твоё Имя",rglbl2:"Имя Пользователя",rgcred:"Стартовые Кредиты – Твой фонд выживания",
+  rgbtn:"НАЧАТЬ МОЙ ПУТЬ →",
+  rglegal:'🎭 <strong>Только симуляция.</strong> JEZ не имеет реальной ценности. Оплата не требуется. Данные карты/банка НИКОГДА не запрашиваются.',
+  hday:"ДЕНЬ",hcr:"КРЕДИТЫ",simtag:"СИМУЛЯЦИЯ",
+  dbadge:d=>`🎯 ТИРАЖ ЧЕРЕЗ ${d} ДНЕЙ`,blbl:"СЧЁТЧИК ВЫЖИВАНИЯ",
+  exptitle:"📋 ЕЖЕДНЕВНЫЕ РАСХОДЫ",acttitle:"⚡ ДЕЙСТВИЯ",ndbtn:"СЛЕДУЮЩИЙ ДЕНЬ",
+  ntitle:"СЕГОДНЯШНЯЯ СИТУАЦИЯ",
+  nstart:"Ты просыпаешься на парковой скамейке. Живот урчит. 50 кредитов, ноль JEZ. Где-то в городе лотерейный магазин Change Life светится неоновыми огнями. Может, сегодня твой день...",
+  nday:(d,c)=>`День ${d}. Осталось кредитов: ${c}. Город не спит.`,
+  nlow:"Кредиты заканчиваются. Тревога нарастает. Действуй умно.",
+  ncrit:"⚠️ ОПАСНАЯ ЗОНА. Осталось несколько кредитов. Один неверный шаг — и улицы поглотят тебя.",
+  lbadgeEl:"📍 УЛИЦА",lname:"Район Бездомных",ldesc:"Нет дома. Нет денег. Здесь начинается твоя история.",
+  ltitle:"🏆 ЛОТЕРЕЯ JEZWIN",ltsub:"Выбери 6 чисел (1-49). Каждая строка — 1 кредит. Тираж каждые 14 дней.",
+  lotsim:"Без реальных денег. JEZ — вымышленное. Только развлечение.",
+  cdownl:"дней до следующего тиража",pickl:"Выбери 6 чисел от 1 до 49",
+  abtn:"⚡ АВТОВЫБОР СЧАСТЛИВЫХ ЧИСЕЛ",buybtn:"🎟️ КУПИТЬ БИЛЕТ (1 КРЕДИТ)",
+  mylbl:"МОИ БИЛЕТЫ В ЭТОМ ЦИКЛЕ",notix:"Билетов пока нет.",
+  lhcr:"КРЕДИТЫ",lhback:"← НАЗАД",
+  dtitle:"🎰 ЖИВОЙ ТИРАЖ",dsub:"Шары вращаются...",
+  wtitle:"ТЫ ВЫИГРАЛ!",wsub:"Что ты мог бы купить на свой выигрыш:",
+  wsim:'🎭 <strong>НАПОМИНАНИЕ:</strong> Это вымышленная валюта JEZ. Реальные деньги не выиграны. JEZWIN — только развлекательная игра.',
+  wcont:"ПРОДОЛЖИТЬ ИГРУ →",wrst:"НАЧАТЬ ЗАНОВО",
+  btitle:"ИГРА ОКОНЧЕНА",bmsg:"Кредиты кончились. Улицы тебя забрали. Но каждая легенда начиналась с трудностей...",brst:"ПОПРОБОВАТЬ СНОВА",
+  survive_done:"Уже выжил сегодня!",no_cr:"Недостаточно кредитов!",
+  survive_ok:"🍜 Нашёл еду. Выжил!",work_ok:g=>`💼 Подработка! +${g} кредита`,
+  beg_ok:g=>`🙏 Кто-то помог! +${g} кредита`,beg_no:"🤷 Никто не обратил внимания.",
+  sel6:"Сначала выбери 6 чисел!",tix_ok:n=>`🎟️ Билет куплен! ${n}`,
+  already6:"Уже выбрано 6 чисел!",
+  asurvive:"🍜 Еда & Вода",asurvivesub:"Ежедневное выживание (-1 кредит)",
+  alottery:"🎰 Лотерея",alotsub:"Идти в Change Life (-1 кредит)",
+  awork:"💼 Найти Работу",aworksub:"+0.5 кредита (подработка)",
+  abeg:"🙏 Попросить Помощи",abegsub:"Возможно +0.2 кредита",
+  daymsg:d=>`📅 День ${d}`,
+  debts:["🚨 Пришли приставы! Забрали картонную коробку.","👊 Уличная банда требует деньги. Ты убежал (потерял кредиты).","⚡ Случайный налоговый штраф. У тебя нет почтового ящика.","🐀 Крыса украла последний перекус.","🌧️ Дождь намочил лотерейный билет.","📱 Вор украл твой воображаемый телефон.","💊 Заболел — потратил кредиты на лекарства."],
+  nomatch:m=>`${m} совпадений. В этот раз нет...`,
+  cont_btn:"ПРОДОЛЖАТЬ",
+  expenses:[{n:"Еда & Вода",e:"🍜",c:1,d:"Нельзя пропустить"},{n:"Кров",e:"🏚️",c:0,d:"Бездомный = бесплатно"},{n:"Вода",e:"💧",c:0,d:"Общественный кран"}],
+  winItems:[{e:"🏠",n:"Купить Квартиру",p:"120 000 JEZ",d:"2-комн. в центре"},{e:"🚗",n:"Новая Машина",p:"45 000 JEZ",d:"Электро-SUV"},{e:"✈️",n:"Кругосветное Путешествие",p:"80 000 JEZ",d:"6 месяцев по миру"},{e:"💎",n:"Ювелирка & Мода",p:"30 000 JEZ",d:"Как миллионер"},{e:"🍽️",n:"Сеть Ресторанов",p:"200 000 JEZ",d:"Пищевая империя"},{e:"📱",n:"Все Гаджеты",p:"8 000 JEZ",d:"iPhone MacBook всё"},{e:"🎓",n:"Образование",p:"50 000 JEZ",d:"Университет оплачен"},{e:"🐕",n:"Элитные Питомцы",p:"12 000 JEZ",d:"С особняком"}],
+  spend_note:"✨ На этот вымышленный JEZ ты мог бы осуществить мечту! (JEZ не имеет реальной ценности)",
+  hooray:"ОТЛИЧНО! 🎉",
+}};
+
+// ══════════════ STATE ══════════════
+let lang='en';
+let ST={name:'',user:'',credits:50,jez:0,day:1,draw:14,tickets:[],won:0,survived:false,debts:[]};
+const MAX=50;
+const tx=()=>T[lang];
+
+// ══════════════ LANG & LEGAL ══════════════
+function pickLang(l){
+  lang=l; applyLegal();
+  document.getElementById('legalOv').classList.add('open');
+  ['c1','c2','c3'].forEach(id=>{document.getElementById(id).checked=false;});
+  document.getElementById('lbtn').disabled=true;
+}
+function applyLegal(){
+  const t=tx();
+  setText('lbadge',t.lbadge);setHTML('lh1',t.lh1);setHTML('lp1',t.lp1);
+  setHTML('lh2',t.lh2);setHTML('lp2',t.lp2);setHTML('lh3',t.lh3);setHTML('lp3',t.lp3);
+  setHTML('lh4',t.lh4);setHTML('lp4',t.lp4);setHTML('lh5',t.lh5);setHTML('lp5',t.lp5);
+  setText('cl1',t.cl1);setText('cl2',t.cl2);setText('cl3',t.cl3);
+  setText('lbtn',t.lbtn);setText('lfooter',t.lfooter);
+}
+function chkLegal(){
+  const ok=['c1','c2','c3'].every(id=>document.getElementById(id).checked);
+  document.getElementById('lbtn').disabled=!ok;
+}
+function acceptLegal(){
+  document.getElementById('legalOv').classList.remove('open');
+  applyLanding(); showScreen('landing');
+  document.getElementById('ribbon').classList.add('show');
+}
+function applyLanding(){
+  const t=tx();
+  setText('ls',t.ls);setText('lpill',t.lpill);setText('ltag',t.ltag);setText('lcta',t.lcta);
+  setText('lltitle',t.lltitle);setHTML('llbody',t.llbody);
+  setText('cllink',t.cllink);
+  setText('rbadge',t.rbadge);setText('rtext',t.ribbon);
+}
+function goReg(){
+  const t=tx();
+  setText('rgtitle',t.rgtitle);setText('rgsub',t.rgsub);setText('rglbl1',t.rglbl1);
+  setText('rglbl2',t.rglbl2);setText('rgcred',t.rgcred);setText('rgbtn',t.rgbtn);
+  setHTML('rglegal',t.rglegal);
+  showScreen('register');
+}
+
+// ══════════════ SCREENS ══════════════
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+  window.scrollTo(0,0);
+}
+function setText(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function setHTML(id,v){const el=document.getElementById(id);if(el)el.innerHTML=v;}
+
+// ══════════════ GAME START ══════════════
+function startGame(){
+  const name=document.getElementById('iName').value.trim()||'Player';
+  const user=document.getElementById('iUser').value.trim()||'lucky_one';
+  ST={name,user,credits:50,jez:0,day:1,draw:14,tickets:[],won:0,survived:false,debts:[]};
+  renderGame(); showScreen('game');
+  const g={en:`Welcome, ${name}! 50 credits. Make them count.`,tr:`Hoş geldin, ${name}! 50 kredi. İyi kullan.`,zh:`欢迎, ${name}！50积分，好好利用。`,es:`¡Bienvenido, ${name}! 50 créditos.`,ru:`Добро пожаловать, ${name}! 50 кредитов.`};
+  toast('i',g[lang]);
+}
+
+// ══════════════ RENDER GAME ══════════════
+function renderGame(){
+  const t=tx(); const pct=Math.max(0,(ST.credits/MAX)*100);
+  setText('hday',t.hday);setText('hcr',t.hcr);setText('simtag',t.simtag);
+  setText('vday',ST.day);setText('vcr',ST.credits.toFixed(1));setText('vjez',fmtJ(ST.jez));
+  setText('huduser','@'+ST.user);setText('dbadge',t.dbadge(ST.draw));
+  const bar=document.getElementById('bar');
+  bar.style.width=pct+'%';
+  bar.className='bar-inner'+(pct<20?' crit':pct<40?' low':'');
+  setText('blbl',t.blbl);setText('bval',ST.credits.toFixed(1)+'/'+MAX);
+  setText('lbadgeEl',t.lbadgeEl);setText('lname',t.lname);setText('ldesc',t.ldesc);
+  setText('ntitle',t.ntitle);
+  let narr=ST.day===1?t.nstart:t.nday(ST.day,ST.credits.toFixed(1));
+  if(ST.credits<10&&ST.credits>5)narr=t.nlow;
+  if(ST.credits<=5)narr=t.ncrit;
+  setText('ntext',narr);
+  setText('exptitle',t.exptitle);setText('acttitle',t.acttitle);setText('ndbtn',t.ndbtn);
+  document.getElementById('expGrid').innerHTML=t.expenses.map(e=>`
+    <div class="exp-item ${e.c===0?'paid':''}">
+      <span class="eico">${e.e}</span>
+      <div class="ename">${e.n}</div>
+      <div class="ecost">${e.c>0?'-'+e.c+' CR':'–'}</div>
+      <div style="font-size:.68rem;color:var(--muted);margin-top:.15rem">${e.d}</div>
+    </div>`).join('');
+  if(ST.debts.length>0){
+    document.getElementById('debtSec').style.display='block';
+    document.getElementById('debtList').innerHTML=ST.debts.map(d=>`<div class="debt-item"><span class="dn">${d.n}</span><span class="da">-${d.a} CR</span></div>`).join('');
+  } else document.getElementById('debtSec').style.display='none';
+  document.getElementById('actArea').innerHTML=`
+    <button class="act-btn" onclick="survive()"><span class="aico">🍜</span>${t.asurvive}<div class="asub">${t.asurvivesub}</div></button>
+    <button class="act-btn hl" onclick="openLottery()"><span class="aico">🎰</span>${t.alottery}<div class="asub">${t.alotsub}</div></button>
+    <button class="act-btn" onclick="findWork()"><span class="aico">💼</span>${t.awork}<div class="asub">${t.aworksub}</div></button>
+    <button class="act-btn" onclick="beg()"><span class="aico">🙏</span>${t.abeg}<div class="asub">${t.abegsub}</div></button>`;
+}
+function fmtJ(n){if(n>=1e6)return(n/1e6).toFixed(1)+'M JEZ';if(n>=1e3)return(n/1e3).toFixed(1)+'K JEZ';return n.toLocaleString()+' JEZ';}
+
+// ══════════════ ACTIONS ══════════════
+function survive(){
+  const t=tx();
+  if(ST.survived){toast('i',t.survive_done);return;}
+  if(ST.credits<1){toast('e',t.no_cr);return;}
+  ST.credits-=1;ST.survived=true;toast('s',t.survive_ok);renderGame();
+}
+function openLottery(){
+  if(ST.credits<1){toast('e',tx().no_cr);return;}
+  renderLottery();showScreen('lottery');
+}
+function findWork(){
+  const g=0.5;ST.credits=Math.min(MAX,ST.credits+g);
+  toast('s',tx().work_ok(g));renderGame();
+}
+function beg(){
+  if(Math.random()<0.5){
+    const g=0.2;ST.credits=Math.min(MAX,ST.credits+g);toast('s',tx().beg_ok(g));
+  } else toast('e',tx().beg_no);
+  renderGame();
+}
+
+// ══════════════ NEXT DAY ══════════════
+function nextDay(){
+  ST.day++;ST.survived=false;ST.draw--;ST.credits+=1;
+  if(ST.day>5&&Math.random()<0.13)debtEvent();
+  if(ST.draw<=0){runDraw();return;}
+  if(ST.credits<=0){bankrupt();return;}
+  toast('i',tx().daymsg(ST.day));renderGame();
+}
+function debtEvent(){
+  const evs=tx().debts;
+  const ev=evs[Math.floor(Math.random()*evs.length)];
+  const loss=Math.random()<0.5?1:2;
+  ST.credits-=loss;ST.debts.push({n:ev,a:loss});
+  const lbl={en:`Lost ${loss} credits!`,tr:`${loss} kredi kaybettin!`,zh:`损失${loss}积分！`,es:`¡Perdiste ${loss} créditos!`,ru:`Потерял ${loss} кредита!`};
+  showModal(ev,`<p style="color:var(--red);margin-bottom:1rem">${lbl[lang]}</p><button class="btn-primary" onclick="closeModal()" style="font-size:.8rem;padding:.6rem 1.5rem">OK</button>`);
+}
+
+// ══════════════ LOTTERY ══════════════
+let selN=new Set();
+function renderLottery(){
+  const t=tx();selN.clear();
+  setText('ltitle',t.ltitle);setText('ltsub',t.ltsub);setText('cdown',ST.draw);
+  setText('cdownl',t.cdownl);setText('pickl',t.pickl);setText('abtn',t.abtn);
+  setText('buybtn',t.buybtn);setText('mylbl',t.mylbl);setText('notix',t.notix);
+  setText('lhcr',t.lhcr);setText('lhback',t.lhback);setText('lotsim',t.lotsim);
+  setText('lhbadge',t.dbadge(ST.draw));setText('lhvcr',ST.credits.toFixed(1));
+  setText('lhsim',t.simtag);
+  const g=document.getElementById('numGrid');g.innerHTML='';
+  for(let i=1;i<=49;i++){
+    const b=document.createElement('div');b.className='nball';b.textContent=i;
+    b.onclick=()=>toggleN(i,b);g.appendChild(b);
+  }
+  renderTix();
+}
+function toggleN(n,el){
+  if(selN.has(n)){selN.delete(n);el.classList.remove('sel');}
+  else if(selN.size<6){selN.add(n);el.classList.add('sel');}
+  else toast('i',tx().already6);
+}
+function autoPick(){
+  selN.clear();
+  document.querySelectorAll('.nball').forEach(b=>b.classList.remove('sel'));
+  while(selN.size<6)selN.add(Math.floor(Math.random()*49)+1);
+  document.querySelectorAll('.nball').forEach(b=>{if(selN.has(parseInt(b.textContent)))b.classList.add('sel');});
+}
+function buyTicket(){
+  const t=tx();
+  if(selN.size<6){toast('e',t.sel6);return;}
+  if(ST.credits<1){toast('e',t.no_cr);return;}
+  ST.credits-=1;
+  const nums=[...selN].sort((a,b)=>a-b);
+  ST.tickets.push({nums,day:ST.day});
+  toast('g',t.tix_ok(nums.join('-')));
+  selN.clear();document.querySelectorAll('.nball').forEach(b=>b.classList.remove('sel'));
+  setText('lhvcr',ST.credits.toFixed(1));renderTix();
+}
+function renderTix(){
+  const el=document.getElementById('myTickets');
+  if(!ST.tickets.length){el.innerHTML=`<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:1rem">${tx().notix}</p>`;return;}
+  el.innerHTML=ST.tickets.map(tk=>`<div class="my-ticket"><div class="tnums">${tk.nums.map(n=>`<div class="mball">${n}</div>`).join('')}</div><div class="tdate">${tx().hday} ${tk.day}</div></div>`).join('');
+}
+
+// ══════════════ DRAW ══════════════
+function runDraw(){
+  showScreen('draw');const t=tx();
+  setText('dtitle',t.dtitle);setText('dsub',t.dsub);
+  const win=new Set();while(win.size<6)win.add(Math.floor(Math.random()*49)+1);
+  const wa=[...win].sort((a,b)=>a-b);
+  const ba=document.getElementById('drawBalls');
+  ba.innerHTML=wa.map((_,i)=>`<div class="dball" id="db${i}">?</div>`).join('');
+  let i=0;const rev=()=>{
+    if(i>=wa.length){setTimeout(()=>calcWin(wa),800);return;}
+    const b=document.getElementById('db'+i);b.classList.add('rev');b.textContent=wa[i];i++;
+    setTimeout(rev,600);
+  };
+  setTimeout(rev,500);
+}
+function calcWin(wa){
+  const ws=new Set(wa);let best=0;
+  ST.tickets.forEach(tk=>{const m=tk.nums.filter(n=>ws.has(n)).length;if(m>best)best=m;});
+  const prizes={6:450000,5:25000,4:2000,3:150,2:0,1:0,0:0};
+  const prize=prizes[best]||0;
+  const re=document.getElementById('drawRes');
+  const t=tx();
+  const simNote=`<div style="font-size:.72rem;color:var(--muted);margin:.6rem 0;padding:.5rem .8rem;background:rgba(255,49,49,.07);border:1px solid rgba(255,49,49,.18);border-radius:8px">🎭 ${lang==='tr'?'Kurgusal JEZ para birimidir. Gerçek para kazanılmadı.':lang==='zh'?'虚构的JEZ货币。没有赢得真实金钱。':lang==='es'?'Moneda ficticia JEZ. No se ganó dinero real.':lang==='ru'?'Вымышленная валюта JEZ. Реальные деньги не выиграны.':'Fictional JEZ currency. No real money won.'}</div>`;
+  if(prize>0){
+    ST.jez+=prize;ST.won+=prize;
+    re.innerHTML=`<div style="color:var(--gold);font-family:'Orbitron',sans-serif;font-size:1.4rem;margin-bottom:.4rem">🏆 ${best} MATCH!</div><div style="color:var(--gold);font-family:'Orbitron',sans-serif;font-size:2.2rem;font-weight:900">+${prize.toLocaleString()} JEZ</div>${simNote}<button class="btn-primary" onclick="winScreen(${prize})" style="margin-top:1rem">${t.wcont}</button>`;
+  } else {
+    re.innerHTML=`<div style="color:var(--muted);font-size:1rem;margin-bottom:.4rem">${t.nomatch(best)}</div><button class="btn-primary" onclick="resetDraw()" style="margin-top:1rem">${t.cont_btn}</button>`;
+  }
+  ST.draw=14;ST.tickets=[];
+}
+function winScreen(prize){
+  const t=tx();
+  setText('wtitle',t.wtitle);setText('wamt',prize.toLocaleString()+' JEZ');
+  setText('wsub',t.wsub);setHTML('wsim',t.wsim);setText('wcont',t.wcont);setText('wrst',t.wrst);
+  document.getElementById('spendGrid').innerHTML=t.winItems.map(it=>`
+    <div class="spend-card" onclick="spendModal('${it.e}','${it.n}','${it.p}','${it.d}')">
+      <div class="se">${it.e}</div><div class="sn">${it.n}</div>
+      <div class="sp">${it.p}</div><div class="sd">${it.d}</div>
+    </div>`).join('');
+  showScreen('win');confetti();
+}
+function spendModal(e,n,p,d){
+  const bg={'🏠':'linear-gradient(135deg,#1a3a1a,#0d2211)','🚗':'linear-gradient(135deg,#1a1a3a,#0d0d22)','✈️':'linear-gradient(135deg,#0d1a3a,#060d22)','💎':'linear-gradient(135deg,#3a1a3a,#220d22)','🍽️':'linear-gradient(135deg,#3a1a0d,#220d06)','📱':'linear-gradient(135deg,#1a2a3a,#0d1622)','🎓':'linear-gradient(135deg,#2a1a0d,#160d06)','🐕':'linear-gradient(135deg,#1a3a2a,#0d2216)'};
+  const t=tx();
+  setHTML('modalBody',`<div class="spend-scene" style="background:${bg[e]||'#141927'}"><span style="font-size:5.5rem;position:relative;z-index:2">${e}</span><div style="position:absolute;inset:0;background:radial-gradient(circle,rgba(255,215,0,.08) 0%,transparent 70%)"></div></div>
+    <h3 style="color:var(--gold)">${n}</h3>
+    <div style="font-family:'Orbitron',sans-serif;font-size:1.4rem;color:var(--gold);margin:.4rem 0">${p}</div>
+    <p>${d}</p><p style="color:var(--neon);font-size:.75rem;margin-top:.3rem">${t.spend_note}</p>
+    <button class="btn-primary" onclick="closeModal()" style="width:100%;margin-top:.8rem">${t.hooray}</button>`);
+  document.getElementById('modalOv').classList.add('open');
+}
+function resetDraw(){renderGame();showScreen('game');}
+
+// ══════════════ BANKRUPT ══════════════
+function bankrupt(){
+  const t=tx();
+  setText('btitle',t.btitle);setText('bmsg',t.bmsg);setText('brst',t.brst);
+  const evs=t.debts.sort(()=>Math.random()-.5).slice(0,3);
+  document.getElementById('bevents').innerHTML=evs.map(e=>`<div style="background:rgba(255,49,49,.08);border:1px solid rgba(255,49,49,.18);border-radius:10px;padding:.65rem;margin-bottom:.4rem;font-size:.82rem">${e}</div>`).join('');
+  showScreen('bankrupt');
+}
+
+// ══════════════ UTILS ══════════════
+function showModal(t,b){setHTML('modalBody',`<h3>${t}</h3>${b}`);document.getElementById('modalOv').classList.add('open');}
+function closeModal(){document.getElementById('modalOv').classList.remove('open');}
+function toast(type,msg){
+  const c=document.getElementById('toastC');const el=document.createElement('div');
+  el.className='toast '+type;el.textContent=msg;c.appendChild(el);
+  setTimeout(()=>el.remove(),3200);
+}
+function confetti(){
+  const a=document.getElementById('confetti');a.innerHTML='';
+  const cols=['#FFD700','#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD'];
+  for(let i=0;i<80;i++){
+    const p=document.createElement('div');p.className='cp';
+    p.style.left=Math.random()*100+'vw';
+    p.style.animationDuration=(Math.random()*3+2)+'s';
+    p.style.animationDelay=(Math.random()*2)+'s';
+    p.style.background=cols[Math.floor(Math.random()*cols.length)];
+    a.appendChild(p);
+  }
+  setTimeout(()=>a.innerHTML='',5500);
+}
+function playAgain(){showScreen('lang');}
+</script>
+</body>
+</html>
